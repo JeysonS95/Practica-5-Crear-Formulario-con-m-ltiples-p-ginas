@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Multi-Página Dinámico</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background-color: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+        .form-page { display: none; /* Ocultar todas las páginas por defecto */ }
+        .active-page { display: block; }
+        h2 { border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type="text"], input[type="date"], input[type="number"] { width: 95%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        .actions { margin-top: 20px; display: flex; justify-content: space-between; }
+        button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-danger { background-color: #dc3545; color: white; }
+
+        /* Estilos para las tablas de detalle (Páginas 2, 3, 4) */
+        .detalle-container { border: 1px solid #ddd; padding: 15px; margin-top: 15px; border-radius: 4px; }
+        .detalle-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .detalle-table th, .detalle-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .detalle-table th { background-color: #f2f2f2; }
+        
+        /* Estilos para la Presentación de Registros (Página 5) */
+        #presentacion-datos > div { border: 1px solid #007bff; padding: 15px; margin-bottom: 20px; border-radius: 5px; background-color: #e9f7ff; }
+        .registro-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .registro-header h3 { margin: 0; color: #007bff; }
+        .registro-header button { margin-left: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Formulario de Registro Multi-Página</h1>
+    
+    <p>Paso <span id="current-step">1</span> de 5</p>
+    
+    <form id="multi-step-form">
+        
+        <div id="page-1" class="form-page active-page" data-step="1">
+            <h2>Paso 1: Datos Personales</h2>
+            <label for="nombre">Nombre Completo:</label>
+            <input type="text" id="nombre" name="nombre" required>
+            
+            <label for="cedula">Cédula:</label>
+            <input type="text" id="cedula" name="cedula" required>
+            
+            <label for="edad">Edad:</label>
+            <input type="number" id="edad" name="edad" required>
+            
+            <label for="ocupacion">Ocupación:</label>
+            <input type="text" id="ocupacion" name="ocupacion">
+
+            <div class="actions">
+                <button type="button" class="btn-secondary" disabled>Anterior</button>
+                <button type="button" class="btn-primary" onclick="nextPage(1)">Siguiente</button>
+            </div>
+        </div>
+
+        <div id="page-2" class="form-page" data-step="2">
+            <h2>Paso 2: Familiares (Detalle)</h2>
+            <div class="detalle-container">
+                <label for="familiar_nombre">Nombre/Parentesco:</label>
+                <input type="text" id="familiar_nombre" placeholder="Ej: Dionisio Silverio/Padre">
+                
+                <label for="familiar_edad">Edad:</label>
+                <input type="number" id="familiar_edad">
+                
+                <button type="button" class="btn-success" onclick="agregarFamiliar()">➕ Agregar Familiar</button>
+            </div>
+            
+            <h3>Familiares Registrados:</h3>
+            <table class="detalle-table" id="tabla-familiares">
+                <thead>
+                    <tr>
+                        <th>Nombre/Parentesco</th>
+                        <th>Edad</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+
+            <div class="actions">
+                <button type="button" class="btn-secondary" onclick="prevPage(2)">Anterior</button>
+                <button type="button" class="btn-primary" onclick="nextPage(2)">Siguiente</button>
+            </div>
+        </div>
+
+        <div id="page-3" class="form-page" data-step="3">
+            <h2>Paso 3: Condiciones Pre-Existentes de Salud</h2>
+            <div class="detalle-container">
+                <label for="condicion_enfermedad">Enfermedad:</label>
+                <input type="text" id="condicion_enfermedad" placeholder="Ej: Hipertensión Anterior">
+                
+                <label for="condicion_tiempo">Tiempo con la Enfermedad (años):</label>
+                <input type="number" id="condicion_tiempo">
+                
+                <button type="button" class="btn-success" onclick="agregarCondicion()">➕ Agregar Condición</button>
+            </div>
+
+            <h3>Condiciones Registradas:</h3>
+            <table class="detalle-table" id="tabla-condiciones">
+                <thead>
+                    <tr>
+                        <th>Enfermedad</th>
+                        <th>Tiempo (años)</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+
+            <div class="actions">
+                <button type="button" class="btn-secondary" onclick="prevPage(3)">Anterior</button>
+                <button type="button" class="btn-primary" onclick="nextPage(3)">Siguiente</button>
+            </div>
+        </div>
+
+        <div id="page-4" class="form-page" data-step="4">
+            <h2>Paso 4: Internamientos Realizados</h2>
+            <div class="detalle-container">
+                <label for="internamiento_fecha">Fecha:</label>
+                <input type="date" id="internamiento_fecha">
+                
+                <label for="internamiento_centro">Centro Médico:</label>
+                <input type="text" id="internamiento_centro">
+                
+                <label for="internamiento_diagnostico">Diagnóstico:</label>
+                <input type="text" id="internamiento_diagnostico">
+                
+                <button type="button" class="btn-success" onclick="agregarInternamiento()">➕ Agregar Internamiento</button>
+            </div>
+
+            <h3>Internamientos Registrados:</h3>
+            <table class="detalle-table" id="tabla-internamientos">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Centro Médico</th>
+                        <th>Diagnóstico</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+            
+            <div class="actions">
+                <button type="button" class="btn-secondary" onclick="prevPage(4)">Anterior</button>
+                <button type="button" class="btn-primary" onclick="nextPage(4)">Revisar</button>
+            </div>
+        </div>
+
+        <div id="page-5" class="form-page" data-step="5">
+            <h2>Paso 5: Registros Almacenados (BD Simulada)</h2>
+            <div id="presentacion-datos">
+                <p>No hay registros almacenados. Graba uno primero.</p>
+            </div>
+            
+            <div class="actions">
+                <button type="button" class="btn-secondary" onclick="prevPage(5)">Anterior</button>
+                <button type="button" class="btn-success" onclick="guardarRegistro()">💾 Grabar Registro</button>
+                <button type="button" class="btn-danger" onclick="limpiarFormulario()">➕ Nuevo Registro</button>
+            </div>
+        </div>
+        
+    </form>
+    
+</div>
+
+<script>
+    // ====================================================================
+    // 1. ESTRUCTURA DE DATOS (SIMULACIÓN DE BD)
+    // ====================================================================
+    let registrosBD = []; // Almacena todos los registros grabados
+    let registroActual = {
+        // Estructura base para el registro que se está creando/editando
+        id: Date.now(), // ID temporal
+        datosPersonales: {},
+        familiares: [],
+        condiciones: [],
+        internamientos: []
+    };
+    let currentStep = 1;
+    let idEdicion = null; // ID del registro que se está editando (null si es nuevo)
+    let autoIdCounter = 1; // Para IDs de registros grabados.
+
+    // ====================================================================
+    // 2. LÓGICA DE NAVEGACIÓN (prevPage, nextPage)
+    // ====================================================================
+
+    function updateUI() {
+        // Actualiza el indicador de paso
+        document.getElementById('current-step').textContent = currentStep;
+        
+        // Oculta todas las páginas
+        document.querySelectorAll('.form-page').forEach(page => {
+            page.classList.remove('active-page');
+        });
+        
+        // Muestra la página actual
+        const activePage = document.getElementById(`page-${currentStep}`);
+        if (activePage) {
+            activePage.classList.add('active-page');
+        }
+
+        // Si es la página 5, actualiza la presentación de datos
+        if (currentStep === 5) {
+            mostrarRegistros();
+        }
+    }
+
+    function prevPage(step) {
+        if (step > 1) {
+            currentStep = step - 1;
+            updateUI();
+        }
+    }
+
+    function nextPage(step) {
+        // 1. Guardar los datos de la página actual antes de avanzar
+        if (!guardarDatosPaso(step)) {
+            return; // Detener si falla la validación
+        }
+        
+        if (step < 5) {
+            currentStep = step + 1;
+            updateUI();
+        }
+    }
+
+    // ====================================================================
+    // 3. LÓGICA DE MANEJO DE DATOS (Guardar, Editar, Detalle)
+    // ====================================================================
+
+    function guardarDatosPaso(step) {
+        const form = document.getElementById(`page-${step}`);
+        const inputs = form.querySelectorAll('input');
+        
+        if (step === 1) {
+            // Validación simple de Página 1
+            if (!document.getElementById('nombre').value || !document.getElementById('cedula').value) {
+                alert("Los campos Nombre y Cédula son obligatorios.");
+                return false;
+            }
+            // Guardar datos personales
+            registroActual.datosPersonales = {
+                nombre: document.getElementById('nombre').value,
+                cedula: document.getElementById('cedula').value,
+                edad: document.getElementById('edad').value,
+                ocupacion: document.getElementById('ocupacion').value
+            };
+        }
+        
+        // Las páginas 2, 3 y 4 guardan sus datos de detalle en las funciones agregarXxx()
+        
+        // Validación de requisito mínimo (Condiciones Pre-Existentes)
+        if (step === 3 && registroActual.condiciones.length === 0 && idEdicion === null) {
+             alert("Debe agregar al menos una Condición Pre-Existente.");
+             return false;
+        }
+
+        return true;
+    }
+
+    // Funciones de AGREGACIÓN DE DETALLE (Páginas 2, 3, 4)
+    
+    // PÁGINA 2: Familiares
+    function agregarFamiliar() {
+        const nombre = document.getElementById('familiar_nombre').value;
+        const edad = document.getElementById('familiar_edad').value;
+        if (!nombre || !edad) {
+            alert("Complete los campos de Familiar.");
+            return;
+        }
+        registroActual.familiares.push({ nombre, edad: parseInt(edad) });
+        renderizarTablaDetalle('familiares', 'tabla-familiares');
+        document.getElementById('familiar_nombre').value = '';
+        document.getElementById('familiar_edad').value = '';
+    }
+
+    // PÁGINA 3: Condiciones Pre-Existentes
+    function agregarCondicion() {
+        const enfermedad = document.getElementById('condicion_enfermedad').value;
+        const tiempo = document.getElementById('condicion_tiempo').value;
+        if (!enfermedad || !tiempo) {
+            alert("Complete los campos de Condición.");
+            return;
+        }
+        registroActual.condiciones.push({ enfermedad, tiempo: parseInt(tiempo) });
+        renderizarTablaDetalle('condiciones', 'tabla-condiciones');
+        document.getElementById('condicion_enfermedad').value = '';
+        document.getElementById('condicion_tiempo').value = '';
+    }
+
+    // PÁGINA 4: Internamientos
+    function agregarInternamiento() {
+        const fecha = document.getElementById('internamiento_fecha').value;
+        const centro = document.getElementById('internamiento_centro').value;
+        const diagnostico = document.getElementById('internamiento_diagnostico').value;
+        if (!fecha || !centro || !diagnostico) {
+            alert("Complete todos los campos de Internamiento.");
+            return;
+        }
+        registroActual.internamientos.push({ fecha, centro, diagnostico });
+        renderizarTablaDetalle('internamientos', 'tabla-internamientos');
+        document.getElementById('internamiento_fecha').value = '';
+        document.getElementById('internamiento_centro').value = '';
+        document.getElementById('internamiento_diagnostico').value = '';
+    }
+    
+    // Función de renderizado genérica para detalles
+    function renderizarTablaDetalle(claveArray, idTabla) {
+        const tbody = document.getElementById(idTabla).querySelector('tbody');
+        tbody.innerHTML = ''; // Limpiar filas anteriores
+        
+        registroActual[claveArray].forEach((item, index) => {
+            const row = tbody.insertRow();
+            
+            // Recorrer las propiedades del objeto (item)
+            Object.values(item).forEach(value => {
+                const cell = row.insertCell();
+                cell.textContent = value;
+            });
+            
+            // Botón de eliminar
+            const deleteCell = row.insertCell();
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Eliminar';
+            deleteBtn.className = 'btn-danger';
+            deleteBtn.onclick = () => eliminarDetalle(claveArray, index, idTabla);
+            deleteCell.appendChild(deleteBtn);
+        });
+    }
+
+    function eliminarDetalle(claveArray, index, idTabla) {
+        registroActual[claveArray].splice(index, 1);
+        renderizarTablaDetalle(claveArray, idTabla); // Refrescar la tabla
+    }
+
+    // ====================================================================
+    // 4. ACCIONES FINALES (Grabar, Editar, Mostrar)
+    // ====================================================================
+
+    // ACCIÓN: GRABAR (o Guardar Edición)
+    function guardarRegistro() {
+        // Asegurarse de que los datos del último paso (4) estén guardados antes de grabar
+        if (!guardarDatosPaso(4)) return; 
+        
+        if (idEdicion !== null) {
+            // Lógica de EDICIÓN
+            const index = registrosBD.findIndex(r => r.id === idEdicion);
+            if (index !== -1) {
+                // Actualizar el registro existente
+                registrosBD[index] = { ...registroActual }; 
+                alert(`Registro ${idEdicion} actualizado (EDITAR).`);
+            }
+        } else {
+            // Lógica de GRABAR (Nuevo Registro)
+            // Asignar ID final y grabar en la BD simulada
+            registroActual.id = autoIdCounter++; 
+            registrosBD.push({ ...registroActual }); 
+            alert(`Nuevo registro ${registroActual.id} grabado (GRABAR).`);
+        }
+        
+        // Limpiar para el siguiente registro y actualizar vista
+        limpiarFormulario(false);
+        currentStep = 5;
+        mostrarRegistros();
+    }
+
+    // ACCIÓN: LIMPIAR (Nuevo Registro)
+    function limpiarFormulario(navegar = true) {
+        // Restablecer variables de control
+        idEdicion = null; 
+        registroActual = {
+            id: Date.now(),
+            datosPersonales: {},
+            familiares: [],
+            condiciones: [],
+            internamientos: []
+        };
+        
+        // Limpiar campos del formulario
+        document.getElementById('multi-step-form').reset();
+        
+        // Limpiar tablas de detalle
+        document.getElementById('tabla-familiares').querySelector('tbody').innerHTML = '';
+        document.getElementById('tabla-condiciones').querySelector('tbody').querySelector('tbody').innerHTML = '';
+        document.getElementById('tabla-internamientos').querySelector('tbody').innerHTML = '';
+        
+        // Navegar a la página 1 si se pide
+        if (navegar) {
+            currentStep = 1;
+            updateUI();
+        }
+    }
+
+    // ACCIÓN: EDITAR
+    function editarRegistro(id) {
+        const registro = registrosBD.find(r => r.id === id);
+        if (!registro) {
+            alert("Registro no encontrado para edición.");
+            return;
+        }
+
+        // 1. Cargar el registro en la variable temporal
+        registroActual = { ...registro }; 
+        idEdicion = id;
+        
+        // 2. Cargar datos en la Página 1
+        document.getElementById('nombre').value = registro.datosPersonales.nombre || '';
+        document.getElementById('cedula').value = registro.datosPersonales.cedula || '';
+        document.getElementById('edad').value = registro.datosPersonales.edad || '';
+        document.getElementById('ocupacion').value = registro.datosPersonales.ocupacion || '';
+        
+        // 3. Renderizar detalles de Páginas 2, 3, 4
+        renderizarTablaDetalle('familiares', 'tabla-familiares');
+        renderizarTablaDetalle('condiciones', 'tabla-condiciones');
+        renderizarTablaDetalle('internamientos', 'tabla-internamientos');
+
+        // 4. Navegar a la primera página para edición
+        currentStep = 1;
+        updateUI();
+        alert(`Comenzando edición del registro ID: ${id}. Vuelva a la Pág. 5 para 'Grabar Registro' y guardar cambios.`);
+    }
+
+    // PÁGINA 5: MOSTRAR DATOS
+    function mostrarRegistros() {
+        const container = document.getElementById('presentacion-datos');
+        container.innerHTML = '';
+        
+        if (registrosBD.length === 0) {
+            container.innerHTML = '<p>No hay registros almacenados. Graba uno primero.</p>';
+            return;
+        }
+
+        registrosBD.forEach(registro => {
+            const div = document.createElement('div');
+            
+            // Header con botones de acción
+            const header = document.createElement('div');
+            header.className = 'registro-header';
+            header.innerHTML = `<h3>Registro #${registro.id}: ${registro.datosPersonales.nombre || 'Sin Nombre'}</h3>`;
+            
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Editar';
+            editBtn.className = 'btn-primary';
+            editBtn.onclick = () => editarRegistro(registro.id);
+            header.appendChild(editBtn);
+
+            div.appendChild(header);
+
+            // Detalles del Registro
+            div.innerHTML += '<h4>Datos Personales:</h4>' +
+                             `<ul>
+                                 <li>Cédula: ${registro.datosPersonales.cedula || 'N/A'}</li>
+                                 <li>Edad: ${registro.datosPersonales.edad || 'N/A'}</li>
+                                 <li>Ocupación: ${registro.datosPersonales.ocupacion || 'N/A'}</li>
+                             </ul>`;
+                             
+            div.innerHTML += '<h4>Familiares:</h4>' + 
+                             (registro.familiares.length > 0 ? generarListaDetalle(registro.familiares, ['nombre', 'edad']) : '<p>Ninguno</p>');
+
+            div.innerHTML += '<h4>Condiciones:</h4>' + 
+                             (registro.condiciones.length > 0 ? generarListaDetalle(registro.condiciones, ['enfermedad', 'tiempo']) : '<p>Ninguna</p>');
+                             
+            div.innerHTML += '<h4>Internamientos:</h4>' + 
+                             (registro.internamientos.length > 0 ? generarListaDetalle(registro.internamientos, ['fecha', 'centro', 'diagnostico']) : '<p>Ninguno</p>');
+
+            container.appendChild(div);
+        });
+    }
+
+    function generarListaDetalle(arr, keys) {
+        let html = '<ul>';
+        arr.forEach(item => {
+            let details = keys.map(key => `${key.charAt(0).toUpperCase() + key.slice(1)}: ${item[key]}`).join(' | ');
+            html += `<li>${details}</li>`;
+        });
+        html += '</ul>';
+        return html;
+    }
+
+    // Inicializar la interfaz al cargar la página
+    document.addEventListener('DOMContentLoaded', updateUI);
+    
+</script>
+
+</body>
+</html>
